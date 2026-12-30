@@ -1,7 +1,7 @@
 // Drži sam softver (ne podatke) na uređaju, da se otvori odmah i kad je internet slab.
 // Podaci iz baze nikad ne prolaze ovuda: sve što nije naša adresa se preskače.
-const VERZIJA = 'dinna-softver-91f271209a2c'
-const FAJLOVI = ["./","assets/index-CPjphFOH.css","assets/index-DkRHJTMm.js","assets/supabase-Ch8ai13b.js","dinna-logo-bela.svg","dinna-logo-ljubicasta.svg","dinna-znak-bela.svg","dinna-znak-ljubicasta.svg","fonts/nunito-latin-ext.woff2","fonts/nunito-latin.woff2","ikona-180.png","ikona-192.png","ikona-512.png","ikona.svg","manifest.webmanifest"]
+const VERZIJA = 'dinna-softver-eea98626b729'
+const FAJLOVI = ["./","assets/index-CPjphFOH.css","assets/index-qfaj7_aT.js","assets/supabase-CwZ1ylKv.js","dinna-logo-bela.svg","dinna-logo-ljubicasta.svg","dinna-znak-bela.svg","dinna-znak-ljubicasta.svg","fonts/nunito-latin-ext.woff2","fonts/nunito-latin.woff2","ikona-180.png","ikona-192.png","ikona-512.png","ikona.svg","manifest.webmanifest"]
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERZIJA)

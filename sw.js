@@ -1,7 +1,7 @@
 // Drži sam softver (ne podatke) na uređaju, da se otvori odmah i kad je internet slab.
 // Podaci iz baze nikad ne prolaze ovuda: sve što nije naša adresa se preskače.
-const VERZIJA = 'dinna-softver-e3b79c54b275'
-const FAJLOVI = ["./","assets/index-8N5Nls_G.js","assets/index-mqFF8YBg.css","assets/supabase-BBJI6Jgm.js","dinna-logo-bela.svg","dinna-logo-ljubicasta.svg","dinna-znak-bela.svg","dinna-znak-ljubicasta.svg","fonts/nunito-latin-ext.woff2","fonts/nunito-latin.woff2","ikona-180.png","ikona-192.png","ikona-512.png","ikona.svg","manifest.webmanifest","tema.js"]
+const VERZIJA = 'dinna-softver-a1c405504f19'
+const FAJLOVI = ["./","assets/index-B3gtmoxM.js","assets/index-C4vxEPj8.css","assets/supabase-Drt-E99c.js","dinna-logo-bela.svg","dinna-logo-ljubicasta.svg","dinna-znak-bela.svg","dinna-znak-ljubicasta.svg","fonts/nunito-latin-ext.woff2","fonts/nunito-latin.woff2","ikona-180.png","ikona-192.png","ikona-512.png","ikona.svg","manifest.webmanifest","tema.js"]
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERZIJA)
@@ -25,4 +25,30 @@ self.addEventListener('fetch', (e) => {
     return
   }
   e.respondWith(caches.match(e.request, { cacheName: VERZIJA, ignoreSearch: true }).then((r) => r ?? fetch(e.request)))
+})
+
+// Obaveštenje sa servera. Sadržaj pravi supabase/functions/obavestenja-slanje: { naslov, tekst, put, oznaka, broj, uSoftveru }
+self.addEventListener('push', (e) => {
+  let p = {}
+  try { p = e.data.json() } catch { /* prikaže se bar da nešto čeka */ }
+  e.waitUntil((async () => {
+    if (navigator.setAppBadge) await (p.broj ? navigator.setAppBadge(p.broj) : navigator.clearAppBadge()).catch(() => {})
+    // Dok gledaš softver, nov upit i greška već stoje preko ekrana, pa Chrome ne mora da javi još jednom.
+    // Apple traži da se svako obaveštenje pokaže, inače ugasi uređaj. Zato se tamo uvek pokaže.
+    if (p.uSoftveru && navigator.userAgentData && (await clients.matchAll({ type: 'window' })).some((c) => c.focused)) return
+    await self.registration.showNotification(p.naslov || 'DINNA', {
+      body: p.tekst || 'Otvori softver.', tag: p.oznaka || 'dinna', renotify: true, lang: 'sr-Latn', icon: './ikona-192.png', data: { put: p.put || 'pocetna' },
+    })
+  })())
+})
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const put = (e.notification.data && e.notification.data.put) || 'pocetna'
+  e.waitUntil((async () => {
+    const prozori = (await clients.matchAll({ type: 'window', includeUncontrolled: true })).filter((c) => c.url.startsWith(self.registration.scope))
+    const otvoren = prozori.find((c) => c.focused) || prozori.find((c) => c.visibilityState === 'visible') || prozori[0]
+    if (!otvoren) return clients.openWindow(`./#/${put}`)
+    otvoren.postMessage({ idi: put })
+    return otvoren.focus()
+  })())
 })

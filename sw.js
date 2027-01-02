@@ -36,8 +36,9 @@ self.addEventListener('push', (e) => {
     // Dok gledaš softver, nov upit i greška već stoje preko ekrana, pa Chrome ne mora da javi još jednom.
     // Apple traži da se svako obaveštenje pokaže, inače ugasi uređaj. Zato se tamo uvek pokaže.
     if (p.uSoftveru && navigator.userAgentData && (await clients.matchAll({ type: 'window' })).some((c) => c.focused)) return
+    // silent: false mora da piše. Safari na Mac-u bez toga ne pušta zvuk, a iPhone ga pušta i sam.
     await self.registration.showNotification(p.naslov || 'DINNA', {
-      body: p.tekst || 'Otvori softver.', tag: p.oznaka || 'dinna', renotify: true, lang: 'sr-Latn', icon: './ikona-192.png', data: { put: p.put || 'pocetna' },
+      body: p.tekst || 'Otvori softver.', tag: p.oznaka || 'dinna', renotify: true, silent: false, lang: 'sr-Latn', icon: './ikona-192.png', data: { put: p.put || 'pocetna' },
     })
   })())
 })
